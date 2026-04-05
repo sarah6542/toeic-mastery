@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOEIC Mastery — Interactive Study Guide</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f11;
+    --bg2: #161719;
+    --bg3: #1e2022;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0eeea;
+    --text2: #9a9892;
+    --text3: #5c5b58;
+    --accent: #e8c97a;
+    --accent2: #b4975a;
+    --teal: #4ecdc4;
+    --coral: #ff6b6b;
+    --blue: #5b8dee;
+    --green: #6bcb77;
+    --r: 10px;
+    --r2: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--accent);
+    letter-spacing: -.3px;
+  }
+  .logo span { color: var(--text2); font-size: 13px; font-family: 'DM Sans', sans-serif; margin-left: 8px; font-weight: 400; }
+  nav { display: flex; gap: 4px; }
+  nav a {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    text-decoration: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+    transition: all .15s;
+    letter-spacing: .03em;
+  }
+  nav a:hover, nav a.on { background: var(--bg3); color: var(--text); }
+
+  /* ── LAYOUT ── */
+  main { max-width: 1000px; margin: 0 auto; padding: 2.5rem 2rem 5rem; }
+  section { margin-bottom: 4rem; }
+  .section-tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: .5rem;
+  }
+  h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: .4rem;
+    line-height: 1.2;
+  }
+  .section-sub {
+    font-size: 14px;
+    color: var(--text2);
+    margin-bottom: 2rem;
+    max-width: 580px;
+    line-height: 1.7;
+  }
+
+  /* ── METRIC CARDS ── */
+  .metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 2rem; }
+  .mc {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 18px 20px;
+    transition: border-color .2s;
+  }
+  .mc:hover { border-color: var(--border2); }
+  .mc-val { font-family: 'DM Serif Display', serif; font-size: 36px; color: var(--accent); line-height: 1; margin-bottom: 4px; }
+  .mc-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: .07em; font-weight: 500; }
+  .mc-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+  /* ── CHART CARDS ── */
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .chart-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 20px 22px;
+    transition: border-color .2s;
+  }
+  .chart-card:hover { border-color: var(--border2); }
+  .chart-card.full { grid-column: 1 / -1; }
+  .chart-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .chart-sub { font-size: 11px; color: var(--text2); margin-bottom: 16px; }
+  .canvas-wrap { position: relative; width: 100%; }
+
+  /* ── LEGEND ── */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; }
+  .leg { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text2); }
+  .leg-sq { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* ── HORIZ BARS ── */
+  .hbar-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+  .hbar-row { display: flex; align-items: center; gap: 10px; }
+  .hbar-label { font-size: 12px; color: var(--text2); min-width: 72px; text-align: right; }
+  .hbar-track { flex: 1; height: 8px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
+  .hbar-fill { height: 100%; border-radius: 4px; transition: width 1.4s cubic-bezier(.4,0,.2,1); }
+  .hbar-pct { font-size: 12px; font-weight: 600; min-width: 34px; font-family: 'JetBrains Mono', monospace; }
+
+  /* ── VOCAB SECTION ── */
+  .topic-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .ttab {
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .ttab:hover, .ttab.on { background: var(--bg3); border-color: var(--border2); color: var(--text); }
+  .ttab.on { border-color: var(--accent2); color: var(--accent); }
+  .vocab-table { width: 100%; border-collapse: collapse; }
+  .vocab-table thead th {
+    font-size: 10px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    font-weight: 600;
+    padding: 0 12px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .vocab-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background .15s;
+    cursor: default;
+  }
+  .vocab-table tbody tr:hover { background: var(--bg3); }
+  .vocab-table tbody tr:last-child { border-bottom: none; }
+  .vocab-table td { padding: 12px; vertical-align: top; }
+  .v-word { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; color: var(--text); }
+  .v-ph { font-size: 11px; color: var(--text3); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+  .v-pos { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+  .pos-v { background: rgba(91,141,238,.15); color: #7aa8f5; }
+  .pos-n { background: rgba(78,205,196,.15); color: #4ecdc4; }
+  .pos-adj { background: rgba(232,201,122,.15); color: var(--accent); }
+  .pos-adv { background: rgba(107,203,119,.15); color: var(--green); }
+  .v-def { font-size: 13px; color: var(--text2); line-height: 1.5; }
+  .v-ex { font-size: 12px; color: var(--text3); margin-top: 4px; font-style: italic; line-height: 1.5; }
+  .v-ex em { font-style: normal; color: var(--accent); font-weight: 500; }
+  .toeic-tip {
+    background: rgba(232,201,122,.07);
+    border: 1px solid rgba(232,201,122,.2);
+    border-radius: var(--r);
+    padding: 14px 16px;
+    margin-top: 1.25rem;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+  .toeic-tip strong { color: var(--accent); font-weight: 600; }
+
+  /* ── STRATEGY ── */
+  .strat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .strat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .strat-card:hover { border-color: var(--border2); background: var(--bg3); }
+  .strat-card.on { border-color: var(--accent2); }
+  .strat-icon { font-size: 22px; margin-bottom: 10px; }
+  .strat-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .strat-tag { font-size: 10px; color: var(--accent); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .strat-body {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 22px 24px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.8;
+    display: none;
+  }
+  .strat-body.show { display: block; }
+  .strat-body h4 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 12px; font-family: 'DM Serif Display', serif; }
+  .strat-body p { margin-bottom: .8rem; }
+  .strat-body p:last-child { margin-bottom: 0; }
+  .strat-body strong { color: var(--accent); font-weight: 600; }
+
+  /* ── QUIZ ── */
+  .quiz-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+  .quiz-scores { display: flex; gap: 10px; }
+  .qs { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 10px 16px; text-align: center; min-width: 64px; }
+  .qs-n { font-family: 'DM Serif Display', serif; font-size: 24px; color: var(--accent); line-height: 1; }
+  .qs-l { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+  .prog-bar { width: 100%; height: 3px; background: var(--bg3); border-radius: 2px; margin-bottom: 1.5rem; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .4s ease; }
+  .q-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    overflow: hidden;
+    margin-bottom: 1rem;
+    animation: fadeUp .3s ease;
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .q-head { padding: 18px 22px 16px; border-bottom: 1px solid var(--border); }
+  .q-cat {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .q-stem { font-size: 16px; color: var(--text); line-height: 1.55; font-weight: 500; }
+  .q-stem span.blank {
+    display: inline-block;
+    min-width: 80px;
+    border-bottom: 2px solid var(--accent);
+    margin: 0 4px;
+    color: transparent;
+  }
+  .q-ctx {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 10px;
+    font-style: italic;
+    border-left: 2px solid var(--border2);
+    padding-left: 12px;
+    border-radius: 0;
+    line-height: 1.65;
+  }
+  .q-opts { padding: 14px 22px; display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    padding: 12px 16px;
+    border-radius: var(--r);
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text2);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all .15s;
+    text-align: left;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .opt-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    font-size: 10px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all .15s;
+  }
+  .opt:hover:not(.locked) { background: var(--bg); border-color: var(--border2); color: var(--text); }
+  .opt:hover:not(.locked) .opt-letter { background: var(--bg3); border-color: var(--accent2); color: var(--accent); }
+  .opt.correct { background: rgba(107,203,119,.1); border-color: rgba(107,203,119,.4); color: #6bcb77; }
+  .opt.correct .opt-letter { background: rgba(107,203,119,.2); border-color: #6bcb77; color: #6bcb77; }
+  .opt.wrong { background: rgba(255,107,107,.1); border-color: rgba(255,107,107,.35); color: #ff6b6b; }
+  .opt.wrong .opt-letter { background: rgba(255,107,107,.15); border-color: #ff6b6b; color: #ff6b6b; }
+  .opt.locked { cursor: default; }
+  .expl {
+    display: none;
+    padding: 14px 22px;
+    border-top: 1px solid var(--border);
+    background: rgba(232,201,122,.04);
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+  .expl.show { display: block; }
+  .expl strong { color: var(--accent); }
+  .quiz-next-row { margin-top: .5rem; display: none; }
+  .quiz-next-row.show { display: flex; gap: 10px; }
+  .btn {
+    padding: 10px 22px;
+    border-radius: var(--r);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+    border: 1px solid var(--border2);
+    background: var(--bg3);
+    color: var(--text);
+  }
+  .btn:hover { background: var(--bg2); border-color: var(--border2); }
+  .btn-accent {
+    background: var(--accent);
+    color: #0e0f11;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .btn-accent:hover { background: #f0d48a; border-color: #f0d48a; }
+
+  /* ── FINISH ── */
+  .finish-card {
+    text-align: center;
+    padding: 3rem 2rem;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+  }
+  .finish-pct { font-family: 'DM Serif Display', serif; font-size: 72px; color: var(--accent); line-height: 1; }
+  .finish-label { font-size: 14px; color: var(--text2); margin: .5rem 0 2rem; }
+  .finish-est {
+    display: inline-block;
+    padding: 10px 22px;
+    background: rgba(232,201,122,.1);
+    border: 1px solid rgba(232,201,122,.25);
+    border-radius: var(--r);
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .finish-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  /* ── READING ── */
+  .reading-passage {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 22px 24px;
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--text2);
+    margin-bottom: 1.5rem;
+  }
+  .reading-passage .rp-subject {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-bottom: 1rem;
+    padding-bottom: .75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .reading-passage p { margin-bottom: .9rem; }
+  .reading-passage p:last-child { margin-bottom: 0; }
+  .reading-passage strong { color: var(--text); font-weight: 500; }
+  .reading-passage .keyword { color: var(--accent); font-style: italic; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: .03em;
+  }
+
+  /* ── SCROLL TARGET ── */
+  .scroll-target { scroll-margin-top: 70px; }
+
+  /* ── TIMELINE ── */
+  .timeline { display: flex; gap: 0; margin-bottom: 2rem; position: relative; }
+  .timeline::before { content: ''; position: absolute; top: 20px; left: 20px; right: 20px; height: 1px; background: var(--border); }
+  .tl-step { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; }
+  .tl-dot {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--bg2); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700;
+    color: var(--text3); margin-bottom: 8px; transition: all .2s;
+  }
+  .tl-step.done .tl-dot { background: rgba(78,205,196,.15); border-color: var(--teal); color: var(--teal); }
+  .tl-step.active .tl-dot { background: rgba(232,201,122,.15); border-color: var(--accent); color: var(--accent); }
+  .tl-name { font-size: 11px; color: var(--text3); text-align: center; max-width: 70px; }
+  .tl-step.active .tl-name { color: var(--accent); }
+
+  @media (max-width: 680px) {
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    .chart-grid { grid-template-columns: 1fr; }
+    .strat-grid { grid-template-columns: 1fr 1fr; }
+    nav { display: none; }
+    .timeline { flex-wrap: wrap; gap: 12px; }
+    .timeline::before { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">TOEIC Mastery <span>Interactive Study Guide</span></div>
+  <nav>
+    <a href="#overview" class="on">Overview</a>
+    <a href="#vocab">Vocabulary</a>
+    <a href="#strategy">Strategy</a>
+    <a href="#reading">Reading</a>
+    <a href="#quiz">Quiz</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ═══════════════════════════════════
+       SECTION 1 — OVERVIEW & ANALYTICS
+  ════════════════════════════════════ -->
+  <section id="overview" class="scroll-target">
+    <div class="section-tag">Section 01 — Analytics</div>
+    <h2>Your TOEIC Score Breakdown</h2>
+    <p class="section-sub">Understand where your points come from — and where to focus your effort for the biggest score gains.</p>
+
+    <div class="metric-grid">
+      <div class="mc">
+        <div class="mc-val">785</div>
+        <div class="mc-label">Total Score</div>
+        <div class="mc-sub">990 max · B2 CEFR</div>
+      </div>
+      <div class="mc">
+        <div class="mc-val">400</div>
+        <div class="mc-label">Listening</div>
+        <div class="mc-sub">Parts 1–4</div>
+      </div>
+      <div class="mc">
+        <div class="mc-val">385</div>
+        <div class="mc-label">Reading</div>
+        <div class="mc-sub">Parts 5–7</div>
+      </div>
+      <div class="mc">
+        <div class="mc-val">+65</div>
+        <div class="mc-label">Gap to 850</div>
+        <div class="mc-sub">C1 threshold</div>
+      </div>
+    </div>
+
+    <!-- Study Roadmap -->
+    <div class="section-tag" style="margin-bottom:.5rem">Study roadmap</div>
+    <div class="timeline" id="roadmap">
+      <div class="tl-step done"><div class="tl-dot">1</div><div class="tl-name">Core vocab 1500 words</div></div>
+      <div class="tl-step done"><div class="tl-dot">2</div><div class="tl-name">Part 5 grammar drills</div></div>
+      <div class="tl-step active"><div class="tl-dot">3</div><div class="tl-name">Part 7 reading speed</div></div>
+      <div class="tl-step"><div class="tl-dot">4</div><div class="tl-name">Mock test x3</div></div>
+      <div class="tl-step"><div class="tl-dot">5</div><div class="tl-name">Target 850+</div></div>
+    </div>
+
+    <div class="chart-grid">
+      <!-- Score by Part -->
+      <div class="chart-card">
+        <div class="chart-title">Score by TOEIC part</div>
+        <div class="chart-sub">Raw points per section · 200 pts each half</div>
+        <div class="legend">
+          <span class="leg"><span class="leg-sq" style="background:#5b8dee"></span>Listening</span>
+          <span class="leg"><span class="leg-sq" style="background:#4ecdc4"></span>Reading</span>
+        </div>
+        <div class="canvas-wrap" style="height:210px">
+          <canvas id="chartParts"></canvas>
+        </div>
+      </div>
+
+      <!-- Skill Radar -->
+      <div class="chart-card">
+        <div class="chart-title">Skill radar</div>
+        <div class="chart-sub">Self-assessed ability across six domains</div>
+        <div class="canvas-wrap" style="height:210px">
+          <canvas id="chartRadar"></canvas>
+        </div>
+      </div>
+
+      <!-- Error Rate Bars -->
+      <div class="chart-card">
+        <div class="chart-title">Error rate by question type</div>
+        <div class="chart-sub">Lower is better · Red = priority focus area</div>
+        <div class="hbar-list" id="errorBars"></div>
+      </div>
+
+      <!-- Score Projection -->
+      <div class="chart-card">
+        <div class="chart-title">Score projection by study hours</div>
+        <div class="chart-sub">Estimated reading section growth · dashed = 800 target</div>
+        <div class="canvas-wrap" style="height:210px">
+          <canvas id="chartLine"></canvas>
+        </div>
+      </div>
+
+      <!-- Time Distribution Donut -->
+      <div class="chart-card">
+        <div class="chart-title">Recommended daily study split</div>
+        <div class="chart-sub">Optimal time allocation per study type</div>
+        <div class="legend" id="donutLeg"></div>
+        <div class="canvas-wrap" style="height:180px">
+          <canvas id="chartDonut"></canvas>
+        </div>
+      </div>
+
+      <!-- Part 7 Subtype Breakdown -->
+      <div class="chart-card">
+        <div class="chart-title">Part 7 question subtypes</div>
+        <div class="chart-sub">% of questions per reading task type in each exam</div>
+        <div class="canvas-wrap" style="height:210px">
+          <canvas id="chartPart7"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════
+       SECTION 2 — VOCABULARY
+  ════════════════════════════════════ -->
+  <section id="vocab" class="scroll-target">
+    <div class="section-tag">Section 02 — Vocabulary</div>
+    <h2>Essential TOEIC Word Bank</h2>
+    <p class="section-sub">High-frequency words organised by topic. Learn the word, its form, definition, and a sentence from a realistic TOEIC context.</p>
+
+    <div class="topic-tabs" id="vocabTabs"></div>
+    <div id="vocabTable"></div>
+  </section>
+
+  <!-- ═══════════════════════════════════
+       SECTION 3 — STRATEGY
+  ════════════════════════════════════ -->
+  <section id="strategy" class="scroll-target">
+    <div class="section-tag">Section 03 — Exam Strategy</div>
+    <h2>Part-by-Part Tactics</h2>
+    <p class="section-sub">Click a card to expand the full strategy. These techniques are drawn from top-scoring test-takers and TOEIC exam analysts.</p>
+
+    <div class="strat-grid" id="stratGrid"></div>
+    <div class="strat-body" id="stratBody"></div>
+  </section>
+
+  <!-- ═══════════════════════════════════
+       SECTION 4 — READING PASSAGE
+  ════════════════════════════════════ -->
+  <section id="reading" class="scroll-target">
+    <div class="section-tag">Section 04 — Part 7 Reading Practice</div>
+    <h2>Business Email: Vendor Negotiation</h2>
+    <p class="section-sub">Read the passage below carefully, then answer the four comprehension questions. This simulates a realistic TOEIC Part 7 single-passage task.</p>
+
+    <div class="reading-passage">
+      <div class="rp-subject">Subject: Re: Revised Proposal for Q3 Supply Agreement</div>
+      <p>Dear Ms. Harrington,</p>
+      <p>Thank you for your <strong>prompt</strong> response to our initial inquiry. We have reviewed the revised proposal and are pleased to note the reduction in unit costs. However, before we can <strong>finalize</strong> the agreement, there are a few points we would like to <strong class="keyword">clarify</strong>.</p>
+      <p>First, the <strong class="keyword">contingent</strong> payment schedule outlined in <strong>Section 3</strong> does not align with our standard net-30 terms. We would appreciate an <strong class="keyword">amendment</strong> to reflect this. Second, the <strong class="keyword">liability</strong> clause in <strong>Section 7</strong> requires further review by our legal team before we can <strong>commit</strong>.</p>
+      <p>We remain <strong>optimistic</strong> about reaching a mutually <strong>beneficial</strong> arrangement and hope to <strong class="keyword">resolve</strong> these outstanding points at your earliest convenience. A revised draft incorporating our feedback would be greatly appreciated.</p>
+      <p>Sincerely,<br><strong>David Park</strong><br>Procurement Manager, Nexora Inc.</p>
+    </div>
+
+    <div id="readingQs"></div>
+  </section>
+
+  <!-- ═══════════════════════════════════
+       SECTION 5 — QUIZ
+  ════════════════════════════════════ -->
+  <section id="quiz" class="scroll-target">
+    <div class="section-tag">Section 05 — Practice Quiz</div>
+    <h2>TOEIC Parts 5 · 6 · 7 Quiz</h2>
+    <p class="section-sub">15 questions covering grammar, vocabulary, text completion, and reading comprehension. Full explanations after every answer.</p>
+
+    <div class="quiz-controls">
+      <div class="quiz-scores">
+        <div class="qs"><div class="qs-n" id="sc-c">0</div><div class="qs-l">Correct</div></div>
+        <div class="qs"><div class="qs-n" id="sc-w">0</div><div class="qs-l">Wrong</div></div>
+        <div class="qs"><div class="qs-n" id="sc-s">0</div><div class="qs-l">Streak</div></div>
+        <div class="qs"><div class="qs-n" id="sc-t">0s</div><div class="qs-l">Time</div></div>
+      </div>
+      <button class="btn btn-accent" onclick="resetQuiz()">↺ Restart</button>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="qpf" style="width:0%"></div></div>
+    <div id="quiz-area"></div>
+  </section>
+
+</main>
+
+<footer>
+  TOEIC Mastery — Interactive Study Guide &nbsp;·&nbsp; All content is for educational purposes &nbsp;·&nbsp; TOEIC® is a registered trademark of ETS
+</footer>
+
+<!-- ═══════════════
+     DATA & LOGIC
+══════════════════ -->
+<script>
+/* ─── VOCAB DATA ─── */
+const VOCAB_TOPICS = [
+  { id: 'business', label: 'Business & Finance', words: [
+    { w:'acquire', ph:'/əˈkwaɪər/', pos:'v', def:'To obtain or gain something, especially a company or skill.', ex:'The firm plans to <em>acquire</em> a smaller competitor next quarter.' },
+    { w:'allocate', ph:'/ˈæləkeɪt/', pos:'v', def:'To distribute resources or duties for a specific purpose.', ex:'Management will <em>allocate</em> additional funds to the R&D department.' },
+    { w:'deficit', ph:'/ˈdefɪsɪt/', pos:'n', def:'The amount by which expenses exceed income; a shortfall.', ex:'The company reported a budget <em>deficit</em> of $2 million last year.' },
+    { w:'leverage', ph:'/ˈlevərɪdʒ/', pos:'v', def:'To use something to maximum advantage; power from borrowed capital.', ex:'We need to <em>leverage</em> our existing client network.' },
+    { w:'provisional', ph:'/prəˈvɪʒənəl/', pos:'adj', def:'Temporary or arranged for the present; subject to change.', ex:'A <em>provisional</em> schedule has been issued pending final approval.' },
+    { w:'streamline', ph:'/ˈstriːmlaɪn/', pos:'v', def:'To make a process more efficient by simplifying it.', ex:'The new software will <em>streamline</em> the invoicing process.' },
+    { w:'lucrative', ph:'/ˈluːkrətɪv/', pos:'adj', def:'Producing a great deal of profit.', ex:'Expanding into Asia proved to be a highly <em>lucrative</em> decision.' },
+    { w:'compliance', ph:'/kəmˈplaɪəns/', pos:'n', def:'The act of conforming to rules, regulations, or standards.', ex:'All staff must complete the annual <em>compliance</em> training.' },
+  ], tip: '<strong>Part 5 tip:</strong> Watch for word-form traps. "A ___ decision" needs an adjective (lucrative, provisional) — not an adverb or verb form. Check the article or noun before the blank to identify the needed part of speech.' },
+
+  { id: 'hr', label: 'HR & Workplace', words: [
+    { w:'appraisal', ph:'/əˈpreɪzəl/', pos:'n', def:'A formal assessment of an employee\'s performance.', ex:'Annual <em>appraisals</em> are conducted every December.' },
+    { w:'remuneration', ph:'/rɪˌmjuːnəˈreɪʃən/', pos:'n', def:'Compensation for work done; pay and benefits combined.', ex:'The offer includes a competitive <em>remuneration</em> package.' },
+    { w:'probationary', ph:'/prəˈbeɪʃəneri/', pos:'adj', def:'Relating to a trial period of employment.', ex:'New hires serve a 90-day <em>probationary</em> period.' },
+    { w:'redundancy', ph:'/rɪˈdʌndənsi/', pos:'n', def:'The state of being laid off due to a role no longer being needed.', ex:'The merger resulted in significant <em>redundancies</em> across departments.' },
+    { w:'onboarding', ph:'/ˈɒnbɔːrdɪŋ/', pos:'n', def:'The process of integrating a new employee into an organization.', ex:'Effective <em>onboarding</em> reduces early employee turnover.' },
+    { w:'grievance', ph:'/ˈɡriːvəns/', pos:'n', def:'A formal complaint made by an employee about workplace treatment.', ex:'She filed a <em>grievance</em> with HR over the scheduling policy.' },
+    { w:'incumbent', ph:'/ɪnˈkʌmbənt/', pos:'adj', def:'Necessary as a duty; currently holding a post.', ex:'It is <em>incumbent</em> upon all managers to complete the training.' },
+    { w:'delineate', ph:'/dɪˈlɪnieɪt/', pos:'v', def:'To describe or portray something precisely; to outline responsibilities.', ex:'The contract clearly <em>delineates</em> each party\'s responsibilities.' },
+  ], tip: '<strong>Part 6 tip:</strong> HR passages often use formal register. Words like "incumbent upon," "hereby," or "in accordance with" signal that the next blank requires equally formal, policy-appropriate language — not casual alternatives.' },
+
+  { id: 'finance', label: 'Finance & Contracts', words: [
+    { w:'amortize', ph:'/ˈæmərtaɪz/', pos:'v', def:'To gradually write off the cost of an asset over time.', ex:'The company will <em>amortize</em> the loan over ten years.' },
+    { w:'contingent', ph:'/kənˈtɪndʒənt/', pos:'adj', def:'Dependent on something else happening; subject to conditions.', ex:'The deal is <em>contingent</em> on shareholder approval.' },
+    { w:'liability', ph:'/ˌlaɪəˈbɪlɪti/', pos:'n', def:'Legal or financial responsibility; a debt or obligation.', ex:'The company must disclose all <em>liabilities</em> in its annual report.' },
+    { w:'solvent', ph:'/ˈsɒlvənt/', pos:'adj', def:'Having assets that exceed liabilities; financially stable.', ex:'Despite the downturn, the firm remained <em>solvent</em>.' },
+    { w:'arbitration', ph:'/ˌɑːrbɪˈtreɪʃən/', pos:'n', def:'A method of resolving disputes outside of court.', ex:'The contract includes a clause requiring <em>arbitration</em> for disputes.' },
+    { w:'forfeit', ph:'/ˈfɔːrfɪt/', pos:'v', def:'To lose or give up a right or asset due to a breach.', ex:'Failure to deliver on time will cause the vendor to <em>forfeit</em> the deposit.' },
+    { w:'invoke', ph:'/ɪnˈvoʊk/', pos:'v', def:'To cite or appeal to a clause, law, or authority as justification.', ex:'Either party may <em>invoke</em> the termination clause with 30 days\' notice.' },
+    { w:'accrue', ph:'/əˈkruː/', pos:'v', def:'To accumulate or increase over time (interest, benefits, etc.).', ex:'Interest will <em>accrue</em> at 2% per month on overdue invoices.' },
+  ], tip: '<strong>Part 7 tip:</strong> Finance passages often include tables, clause references (Section 3, Section 7), and footnotes. TOEIC frequently hides the answer to a detail question in a footnote — always read them.' },
+
+  { id: 'logistics', label: 'Logistics & Operations', words: [
+    { w:'consignment', ph:'/kənˈsaɪnmənt/', pos:'n', def:'A batch of goods sent to a recipient as part of a commercial shipment.', ex:'The <em>consignment</em> is scheduled to arrive at the warehouse on Tuesday.' },
+    { w:'dispatch', ph:'/dɪˈspætʃ/', pos:'v', def:'To send off to a destination or for a purpose.', ex:'All orders placed before noon will be <em>dispatched</em> the same day.' },
+    { w:'inventory', ph:'/ˈɪnvəntri/', pos:'n', def:'A complete list of items in stock; the goods themselves.', ex:'A quarterly <em>inventory</em> check is mandatory for all warehouse staff.' },
+    { w:'procurement', ph:'/prəˈkjʊərmənt/', pos:'n', def:'The action of obtaining or buying goods and services.', ex:'The new <em>procurement</em> policy requires three competitive bids.' },
+    { w:'turnaround', ph:'/ˈtɜːrnəraʊnd/', pos:'n', def:'The time taken to complete or process something; a reversal.', ex:'Our standard <em>turnaround</em> for custom orders is five business days.' },
+    { w:'logistics', ph:'/ləˈdʒɪstɪks/', pos:'n', def:'The detailed organisation and implementation of complex operations.', ex:'Third-party <em>logistics</em> providers handle our distribution network.' },
+    { w:'expedite', ph:'/ˈekspɪdaɪt/', pos:'v', def:'To make an action or process happen sooner or faster.', ex:'We need to <em>expedite</em> shipping to meet the client\'s deadline.' },
+    { w:'backorder', ph:'/ˈbækɔːrdər/', pos:'n', def:'An order for a product that is temporarily out of stock.', ex:'Three items on your order are currently on <em>backorder</em>.', },
+  ], tip: '<strong>Part 5 tip:</strong> Logistics texts use time-phrase collocations: "by the agreed date," "within 30 days," "no later than." Watch for preposition questions — "by" vs. "within" vs. "until" have distinct meanings that TOEIC tests directly.' },
+];
+
+/* ─── STRATEGY DATA ─── */
+const STRATEGIES = [
+  { icon: '✦', name: 'Part 5 — Word form', tag: 'Grammar · 30 questions', body: `
+    <h4>Identify the needed part of speech first</h4>
+    <p><strong>Step 1: Scan the surrounding words.</strong> An article ("a," "the," "our") before the blank = you need a noun or adjective. An auxiliary verb before the blank ("has been," "will be") = you need a past participle or present participle. An adjective or adverb intensifier ("very," "quite") = you need an adjective or adverb.</p>
+    <p><strong>Step 2: Recognise the word family.</strong> TOEIC loves giving you four forms of the same root: allocate / allocation / allocated / allocating. You don't always need to know the meaning — just pick the correct grammatical form.</p>
+    <p><strong>Step 3: Watch fixed collocations.</strong> "Responsible <strong>for</strong>," "comply <strong>with</strong>," "result <strong>in</strong>," "succeed <strong>in</strong>" — these preposition pairings appear in nearly every exam. Memorise 25 of the most common ones.</p>
+    <p><strong>Time limit:</strong> 40 seconds per question. If you're unsure, mark and move on — never let one question eat 2 minutes.</p>
+  ` },
+  { icon: '◈', name: 'Part 6 — Text completion', tag: 'Coherence · 16 questions', body: `
+    <h4>Read for logic, not just grammar</h4>
+    <p><strong>Part 6 tests coherence, not only grammar.</strong> The four-option blank may include a full sentence — in which case you must understand what logically comes before and after, not just what is grammatically correct.</p>
+    <p><strong>Track pronoun references.</strong> If one option says "This policy will take effect immediately," ask: was a policy mentioned in the preceding sentences? If not, that option creates a broken reference and is wrong.</p>
+    <p><strong>Transitions are meaning-markers.</strong> "However" = contrast. "Therefore" = result. "Furthermore" = addition. Selecting the wrong connector changes the entire logical relationship between sentences — TOEIC tests this every exam.</p>
+    <p><strong>Register consistency:</strong> Business letters and official memos use formal register throughout. If the surrounding text uses "hereby" and "in accordance with," the correct blank will match that register — not use colloquial alternatives.</p>
+  ` },
+  { icon: '▣', name: 'Part 7 — Reading comprehension', tag: 'Detail & inference · 54 questions', body: `
+    <h4>Read questions first, then skim strategically</h4>
+    <p><strong>Question-first method:</strong> Read all questions for a passage set before reading the text. This lets you skip-scan for specific facts rather than reading every sentence linearly.</p>
+    <p><strong>Double and triple passages:</strong> Some answers require cross-referencing two texts (e.g., a job posting + a follow-up email). These cross-reference questions are always the last 1–2 in a set. Tackle the single-source questions first, then return.</p>
+    <p><strong>"Not stated" is the hardest trap.</strong> TOEIC adds plausible-sounding options that are logically consistent with the passage but never actually stated. The rule: if you cannot point to a specific sentence, the option is wrong.</p>
+    <p><strong>Time discipline:</strong> Part 7 is worth the most points. Allocate 40 minutes. Single-passage sets (2–3 questions) should take 2–3 minutes each; double/triple sets (4–5 questions) 4–5 minutes.</p>
+  ` },
+  { icon: '◉', name: 'Vocabulary strategy', tag: 'Word acquisition · ongoing', body: `
+    <h4>Learn collocations, not isolated words</h4>
+    <p><strong>Collocation chunks beat single words.</strong> "Submit a report," "meet a deadline," "reach an agreement," "place an order" — learning these as units means you recognise them instantly in both Part 5 blanks and Part 7 context questions.</p>
+    <p><strong>Learn word families in clusters:</strong> allocate → allocation → allocated → allocating → allocable. One root, four Part 5 options covered in a single study session.</p>
+    <p><strong>Spaced repetition works.</strong> Use Anki or Quizlet with TOEIC-specific decks. 20 new words per day = 600 per month. The TOEIC active word bank is ~1,500 words — reachable in 3 focused months.</p>
+    <p><strong>Read TOEIC-adjacent content:</strong> business news (Reuters, Bloomberg summaries), corporate press releases, and job postings expose you to authentic TOEIC vocabulary in natural context.</p>
+  ` },
+  { icon: '◷', name: 'Time management', tag: 'Exam tactics · critical', body: `
+    <h4>75 minutes · 100 questions · zero blanks</h4>
+    <p><strong>Reading section time allocation:</strong> Part 5 (30 Qs) = 18–20 min. Part 6 (16 Qs) = 14–16 min. Part 7 (54 Qs) = 38–42 min. If you exceed these, you will run out of time before Part 7 — which costs the most points.</p>
+    <p><strong>Never leave blanks.</strong> TOEIC has no penalty for wrong answers. If you reach the last 10 minutes with 15 questions left, fill them all with the same letter (e.g., B). Statistically, you will gain several points.</p>
+    <p><strong>Mark-and-skip rule:</strong> Any Part 5 question taking more than 40 seconds gets a circle mark and you move on immediately. Return to it only if time allows. A slow question costs the same 1 point as a fast one.</p>
+    <p><strong>Part 7: longest passages last.</strong> Within Part 7, single-article sets are fastest — do those first. Save double and triple passages for when you've cleared the easy points.</p>
+  ` },
+  { icon: '◎', name: 'Listening tactics', tag: 'Parts 1–4 · 45 min', body: `
+    <h4>You only hear it once — prepare before it plays</h4>
+    <p><strong>Part 1 (Photographs):</strong> Before the audio plays, identify the main subject and 3–4 possible actions. Listen for active vs. passive voice ("a box is being lifted" vs. "someone is lifting a box") — TOEIC tests this distinction directly.</p>
+    <p><strong>Part 2 (Question & Response):</strong> The correct answer rarely repeats a word from the question. TOEIC distractors use homophone tricks ("meet" / "meat") or topically related words — be suspicious of answers that echo the question's vocabulary.</p>
+    <p><strong>Parts 3 & 4 (Conversations & Talks):</strong> Read the 3 questions before the audio begins. You get 8 seconds — use all of it. Focus your listening on answering those specific questions, not on understanding everything.</p>
+    <p><strong>Graphic questions:</strong> New TOEIC format includes questions like "Look at the graph. Which month will the speaker attend the conference?" — pre-read the graphic during the 8-second window.</p>
+  ` },
+];
+
+/* ─── READING Qs ─── */
+const READING_QS = [
+  { q: 'What is the main purpose of this email?', opts: ['To cancel a supply agreement', 'To request revisions to a proposal', 'To confirm a final contract', 'To introduce a new vendor'], ans: 1, expl: 'The writer asks for changes to the payment schedule (Section 3) and notes the liability clause (Section 7) needs legal review — the overall purpose is requesting revisions to the proposal.' },
+  { q: 'What does the word "contingent" (paragraph 2) most likely mean?', opts: ['Flexible and open-ended', 'Dependent on certain conditions', 'Automatically renewed', 'Fixed and non-negotiable'], ans: 1, expl: '"Contingent" means depending on a condition being met. Here, the payment schedule depends on conditions that conflict with Nexora\'s standard net-30 terms.' },
+  { q: 'According to the email, which section requires legal review?', opts: ['Section 1', 'Section 3', 'Section 5', 'Section 7'], ans: 3, expl: 'The writer states: "the liability clause in Section 7 requires further review by our legal team." Section 3 concerns the payment schedule, not legal review.' },
+  { q: 'What can be inferred about Nexora Inc.\'s standard payment policy?', opts: ['They always pay upfront', 'They require payment within 30 days', 'They use a contingent payment system', 'They have no standard policy'], ans: 1, expl: '"Our standard net-30 terms" means payment is due within 30 days of invoicing. This is the company\'s existing policy that conflicts with the vendor\'s contingent schedule.' },
+];
+
+/* ─── QUIZ DATA ─── */
+const QUIZ = [
+  { cat: 'Part 5 — Word form', stem: 'The committee reached a ______ agreement to postpone the annual conference until further notice.', ctx: null, opts: ['provision', 'provisionally', 'provisional', 'provisioned'], ans: 2, expl: '<strong>provisional</strong> (adjective) must modify the noun "agreement." "Provision" is a noun; "provisionally" is an adverb; "provisioned" is a past participle — none can modify a noun directly.' },
+  { cat: 'Part 5 — Preposition', stem: 'All employees are responsible ______ submitting their timesheets by Friday at noon.', ctx: null, opts: ['of', 'to', 'for', 'at'], ans: 2, expl: '"Responsible <strong>for</strong>" is a fixed collocation. Preposition collocations must be memorised — they cannot be derived from grammar rules alone.' },
+  { cat: 'Part 5 — Connector', stem: 'The prototype failed the safety test; ______, the product launch date has been pushed back by six weeks.', ctx: null, opts: ['furthermore', 'consequently', 'nevertheless', 'meanwhile'], ans: 1, expl: '"<strong>Consequently</strong>" signals cause → effect. The failed test caused the delay. "Furthermore" adds information; "nevertheless" signals contrast; "meanwhile" signals simultaneous events.' },
+  { cat: 'Part 5 — Vocabulary', stem: 'The auditors confirmed that the company\'s accounts were ______, with all outstanding debts settled.', ctx: null, opts: ['solvent', 'redundant', 'contingent', 'incumbent'], ans: 0, expl: '"<strong>Solvent</strong>" means financially stable with assets exceeding liabilities. Context clue: "all outstanding debts settled" confirms financial health. The other words do not describe financial stability.' },
+  { cat: 'Part 5 — Grammar', stem: '______ staff members wishing to take annual leave in December must submit their applications before November 1.', ctx: null, opts: ['Them', 'Those', 'Who', 'Whoever'], ans: 1, expl: '"<strong>Those</strong>" functions as a demonstrative pronoun, correctly introducing the restrictive clause. "Those [staff members] wishing to…" is the correct construction. "Them" is an object pronoun; "who" requires an explicit antecedent.' },
+  { cat: 'Part 5 — Vocabulary', stem: 'Failure to deliver goods by the agreed date will cause the supplier to ______ the full deposit.', ctx: null, opts: ['leverage', 'acquire', 'forfeit', 'allocate'], ans: 2, expl: '"<strong>Forfeit</strong>" means to lose a right or sum of money due to a breach. The breach is late delivery → loss of deposit. "Leverage" = use advantageously; "acquire" = gain; "allocate" = distribute.' },
+  { cat: 'Part 5 — Word form', stem: 'The CEO delivered an ______ speech that outlined the company\'s five-year global expansion strategy.', ctx: null, opts: ['elaborate', 'elaborately', 'elaboration', 'elaborated'], ans: 0, expl: '"<strong>Elaborate</strong>" (adjective) modifies the noun "speech." "Elaborately" is an adverb; "elaboration" is a noun; "elaborated" as a standalone past participle before a noun is not standard here.' },
+  { cat: 'Part 5 — Subject-verb agreement', stem: 'The marketing team, along with three external consultants, ______ presenting the new campaign at tomorrow\'s board meeting.', ctx: null, opts: ['are', 'is', 'were', 'have been'], ans: 1, expl: 'The grammatical subject is "the marketing team" — a singular collective noun. "Along with three external consultants" is a parenthetical phrase and does not change the subject\'s number. Singular verb: <strong>is</strong>.' },
+  { cat: 'Part 6 — Text completion', stem: 'Select the sentence that best fills the blank in the memo.', ctx: '"We appreciate your continued business. Your invoice has been processed. ______ Please allow 3–5 business days for the transfer to appear in your account."', opts: ['Payment will be issued to you shortly.', 'We regret the inconvenience caused by the delay.', 'Your subscription has been cancelled as requested.', 'Please resubmit the documents for our review.'], ans: 0, expl: 'The surrounding context discusses a processed invoice → a waiting period for bank transfer. "<strong>Payment will be issued to you shortly</strong>" is the logical bridge between the two facts. The other options contradict or ignore the context.' },
+  { cat: 'Part 6 — Discourse connector', stem: 'Choose the transition that best connects these two sentences.', ctx: '"Our Q3 revenue exceeded projections by 18 percent. ______, we are revising our annual forecast upward."', opts: ['Nevertheless', 'In contrast', 'Accordingly', 'On the other hand'], ans: 2, expl: '"<strong>Accordingly</strong>" (= therefore, as a result) correctly signals that the upward revision follows from the strong revenue result. The other three connectors all signal contrast or concession, which contradicts the positive context.' },
+  { cat: 'Part 7 — Detail question', stem: 'According to the email in the reading section, what does Mr. Park want the vendor to change?', ctx: 'Refer to the reading passage above: "…the contingent payment schedule outlined in Section 3 does not align with our standard net-30 terms."', opts: ['The delivery timeline in Appendix A', 'The payment schedule in Section 3', 'The liability clause in Section 7', 'The unit pricing in the revised proposal'], ans: 1, expl: 'Mr. Park explicitly states that <strong>Section 3\'s payment schedule</strong> conflicts with net-30 terms and requests an amendment. Section 7 (liability) requires legal review — a separate issue, and he does not explicitly call for its amendment.' },
+  { cat: 'Part 7 — Vocabulary in context', stem: 'In the reading passage, the word "resolve" (final paragraph) is closest in meaning to:', ctx: 'Recall: "…hope to resolve these outstanding points at your earliest convenience."', opts: ['escalate', 'settle', 'identify', 'postpone'], ans: 1, expl: '"<strong>Settle</strong>" is the closest synonym. "Resolve outstanding points" means to settle or deal with unresolved issues. "Escalate" = worsen; "identify" = find; "postpone" = delay — all opposite or unrelated to fixing a problem.' },
+  { cat: 'Part 5 — Vocabulary', stem: 'The new regulation requires all overseas subsidiaries to maintain ______ with local financial reporting standards.', ctx: null, opts: ['compliance', 'grievance', 'procurement', 'arbitration'], ans: 0, expl: '"<strong>Compliance</strong>" means conforming to regulations or standards. The phrase "maintain compliance with standards" is a standard TOEIC collocation. "Grievance" = complaint; "procurement" = purchasing; "arbitration" = dispute resolution.' },
+  { cat: 'Part 5 — Tense & aspect', stem: 'By the time the auditors arrive next Monday, the finance team ______ all quarterly reports.', ctx: null, opts: ['will submit', 'submits', 'will have submitted', 'has submitted'], ans: 2, expl: '"By the time… [future point]" triggers the <strong>future perfect</strong> tense to show that an action will be completed before a specific future moment. "Will have submitted" is the only future perfect option.' },
+  { cat: 'Part 7 — Inference question', stem: 'What can be inferred about the relationship between Nexora Inc. and the vendor at the time of the email?', ctx: 'Refer to the reading passage overall.', opts: ['They have never previously worked together', 'They are currently in a formal legal dispute', 'They are in the process of negotiating a new agreement', 'They have already signed and executed a final contract'], ans: 2, expl: 'The email discusses a "revised proposal" with points still requiring resolution — clearly an <strong>active negotiation</strong>. They have not finalised a contract (Mr. Park says "before we can finalize"), nor are they in legal dispute (the tone is collaborative and optimistic).' },
+];
+
+/* ═════════════════════════
+   INIT VOCAB
+═════════════════════════ */
+function initVocab() {
+  const tabs = document.getElementById('vocabTabs');
+  tabs.innerHTML = VOCAB_TOPICS.map((t, i) =>
+    `<button class="ttab${i===0?' on':''}" onclick="showTopic(${i},this)">${t.label}</button>`
+  ).join('');
+  showTopicData(0);
+}
+
+function showTopic(i, el) {
+  document.querySelectorAll('.ttab').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  showTopicData(i);
+}
+
+function posClass(p) { return { v: 'pos-v', n: 'pos-n', adj: 'pos-adj', adv: 'pos-adv' }[p] || 'pos-n'; }
+
+function showTopicData(i) {
+  const t = VOCAB_TOPICS[i];
+  document.getElementById('vocabTable').innerHTML = `
+    <table class="vocab-table">
+      <thead><tr>
+        <th style="width:160px">Word</th>
+        <th style="width:60px">Form</th>
+        <th>Definition & example</th>
+      </tr></thead>
+      <tbody>${t.words.map(w => `<tr>
+        <td><div class="v-word">${w.w}</div><div class="v-ph">${w.ph}</div></td>
+        <td><span class="v-pos ${posClass(w.pos)}">${w.pos}</span></td>
+        <td><div class="v-def">${w.def}</div><div class="v-ex">${w.ex}</div></td>
+      </tr>`).join('')}</tbody>
+    </table>
+    <div class="toeic-tip">${t.tip}</div>`;
+}
+
+/* ═════════════════════════
+   INIT STRATEGY
+═════════════════════════ */
+function initStrategy() {
+  const grid = document.getElementById('stratGrid');
+  grid.innerHTML = STRATEGIES.map((s, i) =>
+    `<div class="strat-card${i===0?' on':''}" onclick="showStrat(${i},this)">
+      <div class="strat-icon">${s.icon}</div>
+      <div class="strat-name">${s.name}</div>
+      <div class="strat-tag">${s.tag}</div>
+    </div>`
+  ).join('');
+  showStratData(0);
+}
+
+let lastStratIdx = 0;
+function showStrat(i, el) {
+  document.querySelectorAll('.strat-card').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  showStratData(i);
+}
+function showStratData(i) {
+  const s = STRATEGIES[i];
+  const body = document.getElementById('stratBody');
+  body.innerHTML = s.body;
+  body.classList.add('show');
+}
+
+/* ═════════════════════════
+   INIT READING Qs
+═════════════════════════ */
+function initReadingQs() {
+  document.getElementById('readingQs').innerHTML = READING_QS.map((q, qi) => `
+    <div class="q-card">
+      <div class="q-head">
+        <div class="q-cat">Reading question ${qi + 1} of ${READING_QS.length}</div>
+        <div class="q-stem">${q.q}</div>
+      </div>
+      <div class="q-opts">${q.opts.map((o, i) =>
+        `<button class="opt" id="rq${qi}o${i}" onclick="answerRead(${qi},${i},${q.ans})">
+          <span class="opt-letter">${String.fromCharCode(65+i)}</span>${o}
+        </button>`
+      ).join('')}</div>
+      <div class="expl" id="rexpl${qi}"><strong>Explanation:</strong> ${q.expl}</div>
+    </div>
+  `).join('');
+}
+
+function answerRead(qi, sel, ans) {
+  for (let i = 0; i < 4; i++) {
+    const b = document.getElementById(`rq${qi}o${i}`);
+    if (!b || b.classList.contains('locked')) return;
+    b.classList.add('locked');
+    if (i === ans) b.classList.add('correct');
+    else if (i === sel) b.classList.add('wrong');
+  }
+  document.getElementById(`rexpl${qi}`).classList.add('show');
+}
+
+/* ═════════════════════════
+   QUIZ ENGINE
+═════════════════════════ */
+let qIdx = 0, correct = 0, wrong = 0, streak = 0, quizAnswered = false, timerInterval = null, elapsed = 0;
+
+function resetQuiz() {
+  qIdx = 0; correct = 0; wrong = 0; streak = 0; elapsed = 0; quizAnswered = false;
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => { elapsed++; document.getElementById('sc-t').textContent = elapsed + 's'; }, 1000);
+  updateScores(); renderQuestion();
+}
+
+function updateScores() {
+  document.getElementById('sc-c').textContent = correct;
+  document.getElementById('sc-w').textContent = wrong;
+  document.getElementById('sc-s').textContent = streak;
+  document.getElementById('qpf').style.width = Math.round(qIdx / QUIZ.length * 100) + '%';
+}
+
+function renderQuestion() {
+  if (qIdx >= QUIZ.length) { clearInterval(timerInterval); showFinish(); return; }
+  quizAnswered = false;
+  const q = QUIZ[qIdx];
+  document.getElementById('quiz-area').innerHTML = `
+    <div class="q-card">
+      <div class="q-head">
+        <div class="q-cat">${q.cat} &nbsp;·&nbsp; Question ${qIdx + 1} of ${QUIZ.length}</div>
+        <div class="q-stem">${q.stem}</div>
+        ${q.ctx ? `<div class="q-ctx">${q.ctx}</div>` : ''}
+      </div>
+      <div class="q-opts">${q.opts.map((o, i) =>
+        `<button class="opt" id="qo${i}" onclick="pickOpt(${i},${q.ans})">
+          <span class="opt-letter">${String.fromCharCode(65+i)}</span>${o}
+        </button>`
+      ).join('')}</div>
+      <div class="expl" id="qexpl"><strong>Why?</strong> ${q.expl}</div>
+    </div>
+    <div class="quiz-next-row" id="qnext">
+      <button class="btn btn-accent" onclick="nextQ()">${qIdx + 1 < QUIZ.length ? 'Next question →' : 'See my results →'}</button>
+    </div>`;
+}
+
+function pickOpt(sel, ans) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  for (let i = 0; i < 4; i++) {
+    const b = document.getElementById(`qo${i}`);
+    if (!b) continue;
+    b.classList.add('locked');
+    if (i === ans) b.classList.add('correct');
+    else if (i === sel) b.classList.add('wrong');
+  }
+  if (sel === ans) { correct++; streak++; } else { wrong++; streak = 0; }
+  qIdx++;
+  updateScores();
+  document.getElementById('qexpl').classList.add('show');
+  const nr = document.getElementById('qnext');
+  if (nr) nr.classList.add('show');
+}
+
+function nextQ() { renderQuestion(); }
+
+function showFinish() {
+  const pct = Math.round(correct / QUIZ.length * 100);
+  const est = Math.round(pct * 2.8 + 105);
+  const grade = pct >= 87 ? 'Outstanding — you\'re aiming at 900+' :
+                pct >= 73 ? 'Strong — push for 800+ with more practice' :
+                pct >= 60 ? 'Good progress — review grammar & inference sections' :
+                'Keep studying — start with Part 5 word forms and collocations';
+  document.getElementById('quiz-area').innerHTML = `
+    <div class="finish-card">
+      <div class="finish-pct">${pct}%</div>
+      <div class="finish-label">${correct} / ${QUIZ.length} correct &nbsp;·&nbsp; ${elapsed} seconds &nbsp;·&nbsp; ${grade}</div>
+      <div class="finish-est">Estimated TOEIC reading contribution: ~${est} / 495</div>
+      <div class="finish-buttons">
+        <button class="btn" onclick="resetQuiz()">↺ Retake quiz</button>
+        <button class="btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Back to top</button>
+      </div>
+    </div>`;
+}
+
+/* ═════════════════════════
+   CHARTS
+═════════════════════════ */
+function initCharts() {
+  const txt2 = '#9a9892';
+  const grid = 'rgba(255,255,255,0.06)';
+  const def = Chart.defaults;
+  def.color = txt2;
+  def.font.family = "'DM Sans', sans-serif";
+  def.font.size = 11;
+
+  /* Part bar chart */
+  new Chart(document.getElementById('chartParts'), {
+    type: 'bar',
+    data: {
+      labels: ['Part 1', 'Part 2', 'Part 3', 'Part 4', 'Part 5', 'Part 6', 'Part 7'],
+      datasets: [
+        { label: 'Listening', data: [92, 88, 120, 100, null, null, null], backgroundColor: '#5b8dee', borderRadius: 5, borderSkipped: false },
+        { label: 'Reading', data: [null, null, null, null, 110, 74, 201], backgroundColor: '#4ecdc4', borderRadius: 5, borderSkipped: false },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: grid }, ticks: { color: txt2 } },
+        y: { grid: { color: grid }, ticks: { color: txt2 }, max: 220 }
+      }
+    }
+  });
+
+  /* Radar */
+  new Chart(document.getElementById('chartRadar'), {
+    type: 'radar',
+    data: {
+      labels: ['Vocabulary', 'Grammar', 'Inference', 'Detail recall', 'Listening', 'Reading speed'],
+      datasets: [{
+        data: [82, 63, 55, 70, 80, 72],
+        backgroundColor: 'rgba(232,201,122,0.12)',
+        borderColor: '#e8c97a',
+        borderWidth: 1.5,
+        pointBackgroundColor: '#e8c97a',
+        pointRadius: 3,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { r: {
+        grid: { color: grid },
+        pointLabels: { color: txt2, font: { size: 10 } },
+        ticks: { display: false },
+        suggestedMin: 40, suggestedMax: 100
+      }}
+    }
+  });
+
+  /* Horizontal error bars */
+  const errors = [
+    { label: 'Inference', pct: 45, col: '#ff6b6b' },
+    { label: 'Grammar', pct: 38, col: '#ff6b6b' },
+    { label: 'Connectors', pct: 34, col: '#EF9F27' },
+    { label: 'Detail recall', pct: 30, col: '#EF9F27' },
+    { label: 'Vocabulary', pct: 22, col: '#5b8dee' },
+    { label: 'Word form', pct: 18, col: '#4ecdc4' },
+  ];
+  document.getElementById('errorBars').innerHTML = errors.map(e =>
+    `<div class="hbar-row">
+      <span class="hbar-label">${e.label}</span>
+      <div class="hbar-track"><div class="hbar-fill" style="width:${e.pct}%;background:${e.col}"></div></div>
+      <span class="hbar-pct" style="color:${e.col}">${e.pct}%</span>
+    </div>`
+  ).join('');
+  setTimeout(() => {
+    document.querySelectorAll('.hbar-fill').forEach(b => { const w = b.style.width; b.style.width = '0'; setTimeout(() => b.style.width = w, 100); });
+  }, 200);
+
+  /* Line projection */
+  new Chart(document.getElementById('chartLine'), {
+    type: 'line',
+    data: {
+      labels: ['0h', '20h', '40h', '60h', '80h', '100h', '120h'],
+      datasets: [
+        { label: 'Projected score', data: [620, 668, 710, 745, 770, 798, 830], borderColor: '#e8c97a', backgroundColor: 'transparent', borderWidth: 2, pointBackgroundColor: '#e8c97a', pointRadius: 3, tension: 0.35 },
+        { label: 'Target 800', data: [800, 800, 800, 800, 800, 800, 800], borderColor: 'rgba(255,107,107,0.4)', borderWidth: 1, borderDash: [5, 4], pointRadius: 0 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: grid }, ticks: { color: txt2 } },
+        y: { grid: { color: grid }, ticks: { color: txt2 }, min: 580, max: 860 }
+      }
+    }
+  });
+
+  /* Donut study split */
+  const donut = [
+    { label: 'Part 7 reading', val: 35, col: '#4ecdc4' },
+    { label: 'Part 5/6 grammar', val: 30, col: '#5b8dee' },
+    { label: 'Vocabulary drills', val: 20, col: '#e8c97a' },
+    { label: 'Mock tests', val: 15, col: '#ff6b6b' },
+  ];
+  document.getElementById('donutLeg').innerHTML = donut.map(d =>
+    `<span class="leg"><span class="leg-sq" style="background:${d.col}"></span>${d.label} ${d.val}%</span>`
+  ).join('');
+  new Chart(document.getElementById('chartDonut'), {
+    type: 'doughnut',
+    data: {
+      labels: donut.map(d => d.label),
+      datasets: [{ data: donut.map(d => d.val), backgroundColor: donut.map(d => d.col), borderWidth: 0, hoverOffset: 4 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '62%',
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  /* Part 7 subtype breakdown */
+  new Chart(document.getElementById('chartPart7'), {
+    type: 'bar',
+    data: {
+      labels: ['Detail', 'Inference', 'Vocab in context', 'Purpose / Topic', 'Cross-reference'],
+      datasets: [{
+        label: '% of Part 7 questions',
+        data: [32, 25, 18, 14, 11],
+        backgroundColor: ['#4ecdc4', '#ff6b6b', '#e8c97a', '#5b8dee', '#6bcb77'],
+        borderRadius: 5,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: grid }, ticks: { color: txt2, callback: v => v + '%' }, max: 40 },
+        y: { grid: { display: false }, ticks: { color: txt2 } }
+      }
+    }
+  });
+}
+
+/* ═════════════════════════
+   NAV ACTIVE STATE
+═════════════════════════ */
+function initNav() {
+  const links = document.querySelectorAll('nav a');
+  const sections = ['overview', 'vocab', 'strategy', 'reading', 'quiz'];
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('on'));
+        const link = document.querySelector(`nav a[href="#${e.target.id}"]`);
+        if (link) link.classList.add('on');
+      }
+    });
+  }, { threshold: 0.3, rootMargin: '-60px 0px -40% 0px' });
+  sections.forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el); });
+}
+
+/* ═════════════════════════
+   BOOT
+═════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  initVocab();
+  initStrategy();
+  initReadingQs();
+  initCharts();
+  initNav();
+  resetQuiz();
+});
+</script>
+</body>
+</html>
